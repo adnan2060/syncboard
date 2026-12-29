@@ -7,11 +7,18 @@
  *   node scripts/screenshots.mjs
  */
 import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 
 const URL = process.env.URL || 'http://localhost:3000';
 const OUT = 'docs/screenshots';
-const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+const CHROME =
+  process.env.CHROME_PATH ||
+  [
+    '/usr/bin/google-chrome',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  ].find((candidate) => existsSync(candidate));
 mkdirSync(OUT, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

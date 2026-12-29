@@ -12,6 +12,7 @@ import {
   getBoard,
   logActivity,
   moveCard,
+  storage,
   updateCard,
 } from './db.js';
 
@@ -43,7 +44,7 @@ app.get('/api/board', (_req, res) => {
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, uptime: process.uptime(), clients: presence.size });
+  res.json({ ok: true, storage, uptime: process.uptime(), clients: presence.size });
 });
 
 if (existsSync(dist)) {

@@ -25,7 +25,7 @@ Aarav's window while Meera has a card open:
 
 ## Run it
 
-Needs Node 20 or newer.
+Needs Node 18 or newer, and nothing else. There is no native module to compile, so `npm install` works on a plain Windows or macOS machine with no build tools.
 
 ```bash
 npm install
@@ -56,7 +56,7 @@ npm run shots      # regenerates the screenshots above with a headless browser
 | --- | --- | --- |
 | Server | Node + Express | Small HTTP surface: the JSON API, the health check, and the built client. |
 | Real time | Socket.IO | Rooms, automatic reconnect and delivery acks without hand-rolling a protocol. |
-| Storage | SQLite (`better-sqlite3`) | One file, synchronous, no separate database to run. Survives restarts. |
+| Storage | SQLite via Node's built-in `node:sqlite` | One file, synchronous, no separate database to run, and no native module to build. Node 18 and 20 do not have `node:sqlite`, so there it falls back to a JSON file with the same API. `GET /api/health` reports which one is in use. |
 | Client | React 19 + Vite | Plain hooks and one `useBoard()` hook that owns the socket. |
 
 ## How the real-time part works
@@ -93,11 +93,18 @@ scripts/
   screenshots.mjs    headless screenshots used in this README
 ```
 
-The database file is created at `data/syncboard.db` on first run and is not committed.
+The data file is created on first run at `data/syncboard.db` (SQLite) or `data/syncboard.json` (the fallback) and is not committed. Delete the `data` folder to reset the board to the seeded cards.
+
+## Deploying it
+
+It is a normal Node server that also serves the built client, so any host that runs a long-lived process and allows WebSockets will do.
+
+On Render's free plan (no card needed): create a Web Service from this repo, set the build command to `npm install && npm run build`, the start command to `npm start`, and leave the environment empty. `PORT` is read from the environment. Two free-plan quirks worth knowing: the service sleeps after 15 minutes without traffic and takes about a minute to wake, and its disk is ephemeral, so the board reseeds after a restart.
 
 ## Known limits
 
 - No authentication: anyone who can reach the server joins as a guest. The name box is a display name, not an identity.
+- On a host with an ephemeral disk the board resets on restart. A real deployment would point `node:sqlite` at a mounted volume or a hosted database.
 - One board. Multiple boards would need a `board_id` on the columns and a Socket.IO room per board.
 - The activity feed keeps the last 30 entries in the UI; the table itself grows.
 
